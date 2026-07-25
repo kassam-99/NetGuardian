@@ -152,6 +152,46 @@ Follow the on-screen prompts to select a module and an action. See `Instructions
 
 ---
 
+### Running with Docker
+
+A `Dockerfile` is provided so you can run NetGuardian with a reproducible dependency
+environment (Python 3.12 + scapy/netifaces/networkx/matplotlib and the required
+Linux packet utilities) instead of installing everything on the host.
+
+> **Docker here provides reproducible dependencies, not isolation.** NetGuardian is a
+> raw-packet tool: ARP/ICMP discovery, SYN/ACK/FIN/etc. scans, traffic sniffing,
+> MAC-address spoofing, and IP-forwarding toggling all need the host network and the
+> `NET_RAW` / `NET_ADMIN` capabilities. The container therefore shares the host's
+> network stack and runs privileged operations directly against it.
+
+Build the image:
+
+    docker build -t netguardian .
+
+Run the interactive menu (Linux host required):
+
+    docker run --rm -it \
+        --net=host \
+        --cap-add=NET_RAW \
+        --cap-add=NET_ADMIN \
+        netguardian
+
+Notes:
+
+- `--net=host` is required so the tool sees your real interfaces; the added
+  capabilities let scapy open raw sockets and let the MAC / `sysctl` paths work.
+- To keep generated reports and captures on the host, bind-mount a directory onto
+  the working directory, e.g. `-v "$PWD/reports:/app"` (or mount a subpath), then
+  choose *Save report to file* in the menu.
+- The image intentionally runs as `root`: the added capabilities are only effective
+  for uid 0, and a non-root user would silently break every raw-socket feature.
+
+**Only run this against networks you own or are explicitly authorized to assess**
+(see *Authorized Use Only* below). Running inside a container does not change your
+legal responsibilities.
+
+---
+
 ### Authorized Use Only
 
 NetGuardian is intended for **defensive network administration, monitoring, and security auditing on networks you own or are explicitly authorized to assess.** Scanning, sniffing, MAC-address spoofing, or otherwise probing networks and hosts without permission may be illegal in your jurisdiction. You are solely responsible for complying with all applicable laws and for obtaining written authorization before use. The authors accept no liability for misuse.
