@@ -9,7 +9,6 @@ from typing import Dict, List, Optional, Tuple
 import ipaddress
 import requests
 import scapy.all as scapy
-from bs4 import BeautifulSoup
 from ReportGenerator import Report_Generator
 
 

@@ -26,12 +26,12 @@ Instructions for Using the CLI:
 
 Running the CLI
 
-    Save the script as Netguardian.py.
-    Ensure all required modules (Discover, Port_Scanner, TaskAutomation, Report_Generator) are in the same directory or properly installed.
-    Run the script using Python:
+    The entry-point script is NetGaurdian.py.
+    Ensure all required modules (Discover, PortScanner, TaskAutomation, ReportGenerator) are in the same directory or properly installed.
+    Run the script using Python (root privileges are required for packet operations):
 
     bash
 
-    python Netguardian.py
+    sudo python3 NetGaurdian.py
 
 Follow the prompts to navigate through the menu and use the various functionalities provided by NetGuardian.

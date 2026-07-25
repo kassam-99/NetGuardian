@@ -2,6 +2,7 @@ import datetime
 import random
 import re
 import subprocess
+import sys
 import uuid
 from matplotlib import pyplot as plt
 import requests
@@ -387,20 +388,23 @@ class Discover:
                 return
             
             print("[>] ICMP - Scanning network for active hosts...\n")
-            
-            ping = 'timeout 0.2 ping -c 1 '
+
             IPorder = 1
             timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            private_int = int(ipaddress.IPv4Address(self.private_IPv4)) if self.private_IPv4 else None
 
             for decimal_ip in range(int(self.NetworkIP_CiderIPv4.network_address) + 1, int(self.NetworkIP_CiderIPv4.broadcast_address)):
-                if decimal_ip == self.private_IPv4:
+                if private_int is not None and decimal_ip == private_int:
                     continue
-                
-                accion = ping + str(decimal_ip)
-                output = os.popen(accion).read()
-                
+
+                dotted_ip = socket.inet_ntoa(struct.pack('!L', decimal_ip))
+                # Pass arguments as a list (no shell) to avoid command injection.
+                result = subprocess.run(
+                    ["timeout", "0.2", "ping", "-c", "1", dotted_ip],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                output = result.stdout
+
                 if 'ttl=64' in output or 'ttl=128' in output:
-                    dotted_ip = socket.inet_ntoa(struct.pack('!L', decimal_ip))
                     self.HostData = {
                         "No.": IPorder,
                         "IP": dotted_ip,
@@ -441,11 +445,14 @@ class Discover:
             
             if verbose==True:
                 print("[>] ICMP - Scanning network for active host...\n")
-            ping_command = f'timeout 0.2 ping -c 1 {target}'
             timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-            
+
             for i in range(ping_count):
-                output = os.popen(ping_command).read()
+                # Pass arguments as a list (no shell) to avoid command injection.
+                result = subprocess.run(
+                    ["timeout", "0.2", "ping", "-c", "1", str(target)],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                output = result.stdout
                 if verbose==True:
                     print(output)
                 if "1 received" in output or "1 packets received" in output:
@@ -666,7 +673,7 @@ class EngineDisover(Discover):
         self.MainMenu = {
             "Discover" : lambda: self.DiscoverOptions(FunctionKey="menu"),
             "Help" : self.HelpOptions,
-            "Exit" : lambda: os.abort()
+            "Exit" : lambda: sys.exit(0)
         }
         
 

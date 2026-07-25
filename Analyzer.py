@@ -1,3 +1,4 @@
+import sys
 import threading
 import socket
 import scapy.all as scapy
@@ -436,7 +437,7 @@ class Analyzer:
             return []
 
 
-    def query_dns(domain, dns_server, timeout=2):
+    def query_dns(self, domain, dns_server, timeout=2):
         try:
             pkt = scapy.IP(dst=dns_server) / scapy.UDP(dport=53) / scapy.DNS(rd=1, qd=scapy.DNSQR(qname=domain))
             response = scapy.sr1(pkt, timeout=timeout, verbose=0)
@@ -586,7 +587,7 @@ class EngineAnalyzer(Analyzer):
         self.MainMenu = {
             "Analyzer" : lambda: self.AnalyzerOptions(FunctionKey="menu"),
             "Help" : self.HelpOptions,
-            "Exit" : lambda: os.abort()
+            "Exit" : lambda: sys.exit(0)
         }
         
 

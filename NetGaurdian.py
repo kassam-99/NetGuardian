@@ -1,3 +1,4 @@
+import sys
 import threading
 import os
 from Analyzer import Analyzer
@@ -77,7 +78,7 @@ class Engine(Analyzer, Discover, PortScanner, TaskAutomation):
             "Analyzer" : lambda: self.AnalyzerOptions(FunctionKey="menu"),
             "Automation" :  self.TaskAutomationOptions,
             "Help" : self.HelpOptions,
-            "Exit" : lambda: os.abort()
+            "Exit" : lambda: sys.exit(0)
         }
 
 
@@ -421,7 +422,7 @@ class Engine(Analyzer, Discover, PortScanner, TaskAutomation):
 
     def HelpOptions(self):
         try:
-            with open("NetGuardian/NetGuardian.txt", "r") as HelpRead:
+            with open("NetGaurdian.txt", "r") as HelpRead:
                 print(HelpRead.read())
         except FileNotFoundError:
             print("[\033[31m!\u001b[0m] Help file not found.")

@@ -73,28 +73,68 @@ The Report_Generator module produces detailed reports in multiple formats. It in
 
 **NetGuardian** offers a robust suite of tools for network administrators, security professionals, and IT auditors to maintain secure and well-managed network environments. Its combination of discovery, scanning, monitoring, and reporting capabilities ensures comprehensive coverage of all aspects of network security.
 
-**Contributing:**
-Contributions, bug reports, and feature requests are welcome! Feel free to fork the repository, make your changes, and submit a pull request.
+---
 
+### Requirements
+
+- **Python 3.8+** (developed and tested on Python 3.12).
+- **A Linux host.** The tool shells out to Linux utilities (`ping`, `timeout`, `ifconfig`, `sysctl`) and reads `/etc/sysctl.conf`, so it is not portable to Windows/macOS as-is.
+- **Root / sudo privileges.** Raw packet operations (ARP/ICMP discovery, SYN and other scapy-based scans, traffic sniffing, MAC address changes, IP-forwarding toggling) require elevated privileges. Run with `sudo`.
+- **libpcap** installed on the system (required by `scapy` for packet capture, e.g. `sudo apt install libpcap-dev`).
+- Python dependencies listed in `requirements.txt`: `scapy`, `netifaces`, `requests`, `networkx`, `matplotlib`.
+
+`MAC.CSV` (bundled) is the public IEEE OUI registry used for offline MAC-vendor lookups.
+
+---
 
 ### Getting Started
 
-Clone the repository.
-    
+Clone the repository:
+
     git clone https://github.com/kassam-99/NetGaurdian.git
+    cd NetGaurdian
 
+(Optional) create a virtual environment:
 
-Install dependencies
+    python3 -m venv venv
+    source venv/bin/activate
+
+Install dependencies:
 
     pip install -r requirements.txt
 
+---
 
-### Usage Examples
+### Usage
 
+Run the main interactive menu with root privileges:
 
-    cd NetGaurdian
+    sudo python3 NetGaurdian.py
 
-    python NetGaurdian.py
+Individual modules can also be run on their own, e.g.:
+
+    sudo python3 Discover.py
+    sudo python3 Analyzer.py
+    python3 PortScanner.py
+
+Follow the on-screen prompts to select a module and an action. See `Instructions.txt` for a per-module command reference.
+
+---
+
+### Authorized Use Only
+
+NetGuardian is intended for **defensive network administration, monitoring, and security auditing on networks you own or are explicitly authorized to assess.** Scanning, sniffing, MAC-address spoofing, or otherwise probing networks and hosts without permission may be illegal in your jurisdiction. You are solely responsible for complying with all applicable laws and for obtaining written authorization before use. The authors accept no liability for misuse.
+
+---
+
+### Note on the Repository Name
+
+The repository is currently named **`NetGaurdian`**, which is a misspelling of **NetGuardian**. The application and all documentation use the correct spelling *NetGuardian*; only the repository slug (and the matching `NetGaurdian.py` entry-point filename) still carry the typo. Renaming the repository on GitHub is recommended for clarity.
+
+---
+
+**Contributing:**
+Contributions, bug reports, and feature requests are welcome! Feel free to fork the repository, make your changes, and submit a pull request.
 
 
 
