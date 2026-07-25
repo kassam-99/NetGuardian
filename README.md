@@ -6,6 +6,37 @@
 
 ---
 
+### Architecture
+
+The interactive menu engine (`NetGaurdian.py`) is the entry point. It routes the user to the four functional modules, each of which can persist its findings through the shared `ReportGenerator` in CSV, TXT, or JSON format:
+
+```mermaid
+flowchart TD
+    User([User]) --> Menu["Menu Engine<br/>(NetGaurdian.py)"]
+    subgraph Modules
+        Discover[Discover]
+        Scanner[PortScanner]
+        Analyzer[Analyzer]
+        Automation[TaskAutomation]
+    end
+    Menu --> Discover
+    Menu --> Scanner
+    Menu --> Analyzer
+    Menu --> Automation
+    Discover --> Report[ReportGenerator]
+    Scanner --> Report
+    Analyzer --> Report
+    Automation --> Report
+    Report --> Formats["CSV / TXT / JSON"]
+```
+
+<!--
+Screenshot slot: place additional UI screenshots in docs/screenshots/ and embed them here, e.g.
+![NetGuardian main menu](docs/screenshots/main-menu.png)
+-->
+
+---
+
 ### Components and Functionalities:
 
 #### 1. **Discover**
