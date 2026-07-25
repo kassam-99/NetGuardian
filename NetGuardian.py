@@ -441,7 +441,7 @@ class Engine(Analyzer, Discover, PortScanner, TaskAutomation):
 
     def HelpOptions(self):
         try:
-            with open("NetGaurdian.txt", "r") as HelpRead:
+            with open("NetGuardian.txt", "r") as HelpRead:
                 print(HelpRead.read())
         except FileNotFoundError:
             print("[\033[31m!\u001b[0m] Help file not found.")

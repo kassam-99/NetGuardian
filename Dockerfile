@@ -1,5 +1,5 @@
 # NetGuardian - production image
-# Interactive scapy-based network security toolkit (entry point: NetGaurdian.py).
+# Interactive scapy-based network security toolkit (entry point: NetGuardian.py).
 #
 # This is a raw-packet tool: ARP/ICMP discovery, SYN/ACK/FIN/etc. scans, traffic
 # sniffing, MAC spoofing and IP-forwarding toggling all require CAP_NET_RAW /
@@ -63,4 +63,4 @@ COPY --from=builder /install /usr/local
 WORKDIR /app
 COPY . .
 
-ENTRYPOINT ["python3", "NetGaurdian.py"]
+ENTRYPOINT ["python3", "NetGuardian.py"]

@@ -8,11 +8,11 @@
 
 ### Architecture
 
-The interactive menu engine (`NetGaurdian.py`) is the entry point. It routes the user to the four functional modules, which persist their findings through the shared `ReportGenerator`. Note that the modules use different report formats: **PortScanner** writes CSV, TXT, and JSON; **Discover** writes CSV and TXT; the **Analyzer** detection routines report their results to the console and do not currently persist through `ReportGenerator`.
+The interactive menu engine (`NetGuardian.py`) is the entry point. It routes the user to the four functional modules, which persist their findings through the shared `ReportGenerator`. Note that the modules use different report formats: **PortScanner** writes CSV, TXT, and JSON; **Discover** writes CSV and TXT; the **Analyzer** detection routines report their results to the console and do not currently persist through `ReportGenerator`.
 
 ```mermaid
 flowchart TD
-    User([User]) --> Menu["Menu Engine<br/>(NetGaurdian.py)"]
+    User([User]) --> Menu["Menu Engine<br/>(NetGuardian.py)"]
     subgraph Modules
         Discover[Discover]
         Scanner[PortScanner]
@@ -140,7 +140,7 @@ Install dependencies:
 
 Run the main interactive menu with root privileges:
 
-    sudo python3 NetGaurdian.py
+    sudo python3 NetGuardian.py
 
 Individual modules can also be run on their own, e.g.:
 
@@ -198,9 +198,12 @@ NetGuardian is intended for **defensive network administration, monitoring, and 
 
 ---
 
-### Note on the Repository Name
+### A note on naming
 
-The repository is currently named **`NetGaurdian`**, which is a misspelling of **NetGuardian**. The application and all documentation use the correct spelling *NetGuardian*; only the repository slug (and the matching `NetGaurdian.py` entry-point filename) still carry the typo. Renaming the repository on GitHub is recommended for clarity.
+Earlier revisions of this project used the misspelling *NetGaurdian* for the
+repository, entry-point script, and help file. These have all been corrected to
+**NetGuardian** (`NetGuardian.py`). GitHub redirects the old repository URL, so
+existing clones and links continue to work.
 
 ---
 
