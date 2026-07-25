@@ -95,10 +95,13 @@ class Discover:
             with open(csv_file, 'r') as file:
                 reader = csv.DictReader(file)
                 for row in reader:
-                    mac_prefix = row.get('Assignment')[:4].upper() 
+                    assignment = row.get('Assignment')
                     vendor = row.get('Organization Name')
-                    if mac_prefix and vendor:
-                        mac_vendor_data[mac_prefix] = vendor
+                    # Key on the full assignment prefix (MA-L=6, MA-M=7, MA-S=9
+                    # hex chars). Truncating to 4 chars caused massive key
+                    # collisions and wrong vendor attribution.
+                    if assignment and vendor:
+                        mac_vendor_data[assignment.strip().upper()] = vendor
             return mac_vendor_data
         except Exception as e:
             print(f"[\033[31m!\u001b[0m] Error reading MAC vendor CSV file: {e}")
@@ -110,9 +113,14 @@ class Discover:
         This function retrieves the vendor information for a given MAC address.
         """
         try:
-            test = macaddress
-            mac_prefix = test[:8].replace(':', '').upper()[:4]
-            vendor = self.mac_vendor_data.get(mac_prefix)
+            # Normalize the MAC to a bare hex string and probe the longest
+            # assignment prefixes first (MA-S=9, MA-M=7, MA-L=6 hex chars).
+            mac_hex = macaddress.replace(':', '').replace('-', '').upper()
+            vendor = None
+            for prefix_len in (9, 7, 6):
+                vendor = self.mac_vendor_data.get(mac_hex[:prefix_len])
+                if vendor is not None:
+                    break
             if vendor is not None:
                 return vendor + " from MAC.csv"
             else:
@@ -279,7 +287,7 @@ class Discover:
     
         except Exception as e:
             print(f"[\033[31m!\u001b[0m] An error occurred: {e}")
-            return None, None, None, None, None, None, None, None, None, None, None, None, None
+            return None
 
 
     def ARP_DiscoverHosts(self, maxHostgroup=5, verbose=False, mapping=False, save_to_file=False):

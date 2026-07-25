@@ -72,6 +72,14 @@ print(logo_NetGuardian)
 class Engine(Analyzer, Discover, PortScanner, TaskAutomation):
     
     def __init__(self):
+        # Initialize the mixin base classes explicitly. A plain super().__init__()
+        # would follow the cooperative MRO into PortScanner.__init__ (which requires
+        # a 'targets' argument) and fail, so we init only the mixins Engine actually
+        # uses directly. Discover sets up self.Reporter/self.DiscoveredData/self.Orginal_MAC/
+        # self.mac_vendor_data/etc.; Analyzer sets up self.PrivateScanner. Without this,
+        # every Discover and Analyzer action raised AttributeError.
+        Discover.__init__(self)
+        Analyzer.__init__(self)
         self.MainMenu = {
             "Discover" : lambda: self.DiscoverOptions(FunctionKey="menu"),
             "Scanner" : self.ScannerOptions,
@@ -402,9 +410,20 @@ class Engine(Analyzer, Discover, PortScanner, TaskAutomation):
         
         for _, iFunc in FuncTasks.items():
             TaskAutomationFunc.create_task(iFunc)
-            
+
         TaskAutomationFunc.set_mode(self.selected_mode)
-        TaskAutomationFunc.run_tasks()
+
+        # Collect the timing value the chosen mode actually uses and plumb it
+        # through run_tasks so the configured delay/interval is applied.
+        run_kwargs = {}
+        if self.selected_mode == 'timed':
+            run_kwargs['interval'] = kwargs.get('interval', self.get_user_input('interval (seconds between tasks)', 0))
+        elif self.selected_mode == 'safe':
+            run_kwargs['time_sleep'] = kwargs.get('time_sleep', self.get_user_input('time_sleep (seconds before each task)', 3))
+        elif self.selected_mode == 'smart':
+            run_kwargs['delay'] = kwargs.get('delay', self.get_user_input('delay (seconds around each task)', 5))
+
+        TaskAutomationFunc.run_tasks(**run_kwargs)
     
 
     

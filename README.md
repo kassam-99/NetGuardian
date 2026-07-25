@@ -8,7 +8,7 @@
 
 ### Architecture
 
-The interactive menu engine (`NetGaurdian.py`) is the entry point. It routes the user to the four functional modules, each of which can persist its findings through the shared `ReportGenerator` in CSV, TXT, or JSON format:
+The interactive menu engine (`NetGaurdian.py`) is the entry point. It routes the user to the four functional modules, which persist their findings through the shared `ReportGenerator`. Note that the modules use different report formats: **PortScanner** writes CSV, TXT, and JSON; **Discover** writes CSV and TXT; the **Analyzer** detection routines report their results to the console and do not currently persist through `ReportGenerator`.
 
 ```mermaid
 flowchart TD
@@ -86,8 +86,8 @@ The TaskAutomation module allows users to automate and manage multiple tasks eff
 #### 5. **Report_Generator**
 The Report_Generator module produces detailed reports in multiple formats. It includes:
 
-- **CSV, TXT, and JSON Report Generation**: Converts scanned data into easily readable reports.
-- **Metadata Addition**: Appends essential information such as generation timestamp, user, and system details.
+- **CSV, TXT, and JSON Report Generation**: Converts scanned data into easily readable reports. CSV/TXT are used by Discover and PortScanner; JSON is produced by PortScanner. The JSON report stores metadata and records as structured keys so the output is always valid JSON.
+- **Metadata Addition**: Includes essential information such as generation timestamp, user, and system details (as a header in TXT reports and as a `metadata` object in JSON reports).
 - **Unique Filename Handling**: Ensures reports do not overwrite existing files by generating unique filenames.
 
 ---

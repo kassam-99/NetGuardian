@@ -4,7 +4,7 @@ import socket
 import ssl
 import threading
 import time
-from queue import Queue
+from queue import Queue, Empty
 from typing import Dict, List, Optional, Tuple
 import ipaddress
 import requests
@@ -290,6 +290,7 @@ class PortScanner(NetworkConfig):
         self.discovered_ports: List[Dict] = []
         self.queue = Queue()
         self.results: List[int] = []
+        self.port_states: Dict[int, str] = {}
         self.logfile = "scan_log.txt"
         self.lock = threading.Lock()
 
@@ -640,9 +641,12 @@ class PortScanner(NetworkConfig):
 
 
     def worker(self, target: str, scan_type: str) -> None:
-        while not self.queue.empty():
-            port = self.queue.get()
-    
+        while True:
+            try:
+                port = self.queue.get_nowait()
+            except Empty:
+                break
+
             if scan_type == "connect":
                 result = self.connect_scan(target, port)
                 state = "open" if result else "closed"
@@ -664,8 +668,13 @@ class PortScanner(NetworkConfig):
                 continue
     
             with self.lock:
-                if state == "open" and port not in self.results:
-                    self.results.append(port)
+                # Record the actual per-port state for every scan type so
+                # scan_target can report the requested scan's result instead of
+                # re-scanning with connect/SYN.
+                self.port_states[port] = state
+                if state == "open":
+                    if port not in self.results:
+                        self.results.append(port)
                     self.log(f"{target}:{port} is open ({scan_type})")
                 elif state == "closed":
                     self.log(f"{target}:{port} is closed ({scan_type})")
@@ -684,6 +693,7 @@ class PortScanner(NetworkConfig):
         """Scan a single target."""
         try:
             self.results = []
+            self.port_states = {}
             ports_list = self.parse_ports()
             for port in ports_list:
                 self.queue.put(port)
@@ -709,12 +719,14 @@ class PortScanner(NetworkConfig):
                 "Ports": {}
             }
             for port in ports_list:
-                if port in self.results:
-                    state = "open"
-                    service = self.service_version(target, port)
-                else:
+                # Use the state recorded by the worker for the requested scan
+                # type. Only fall back to a re-scan if the worker produced no
+                # state (e.g. a thread error), instead of overwriting the
+                # ack/window/fin/xmas/null results with a connect/SYN re-scan.
+                state = self.port_states.get(port)
+                if state is None:
                     state = self.syn_scan(target, port) if scan_type == "syn" else ("closed" if not self.connect_scan(target, port) else "open")
-                    service = "Unknown" if state != "open" else self.service_version(target, port)
+                service = self.service_version(target, port) if state == "open" else "Unknown"
                 host_info["Ports"][port] = {"State": state, "Service": service}
             if scan_type == "syn" and 443 in self.results:
                 host_info["SSL"] = self.get_ssl_certificate(target)

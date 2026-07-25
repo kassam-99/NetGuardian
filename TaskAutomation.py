@@ -33,14 +33,19 @@ class TaskAutomation:
         self.tasks.append(task)
 
 
-    def run_tasks(self, interval=0):
-        if self.mode in self.modes:
-            if self.mode in ['timed', 'verbose']:  # Modes that require an interval
-                self.modes[self.mode](interval)
-            else:
-                self.modes[self.mode]()
-        else:
+    def run_tasks(self, interval=0, time_sleep=3, delay=5):
+        if self.mode not in self.modes:
             raise ValueError(f"Mode {self.mode} not implemented.")
+        # Plumb the user-configured timing values through to the modes that
+        # accept them; the others take no argument.
+        if self.mode == 'timed':
+            self.modes[self.mode](interval)
+        elif self.mode == 'safe':
+            self.modes[self.mode](time_sleep)
+        elif self.mode == 'smart':
+            self.modes[self.mode](delay)
+        else:
+            self.modes[self.mode]()
         
 
     def _sequential_mode(self):

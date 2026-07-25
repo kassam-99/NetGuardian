@@ -107,10 +107,13 @@ class Discover:
             with open(csv_file, 'r') as file:
                 reader = csv.DictReader(file)
                 for row in reader:
-                    mac_prefix = row.get('Assignment')[:4].upper() 
+                    assignment = row.get('Assignment')
                     vendor = row.get('Organization Name')
-                    if mac_prefix and vendor:
-                        mac_vendor_data[mac_prefix] = vendor
+                    # Key on the full assignment prefix (MA-L=6, MA-M=7, MA-S=9
+                    # hex chars). Truncating to 4 chars caused massive key
+                    # collisions and wrong vendor attribution.
+                    if assignment and vendor:
+                        mac_vendor_data[assignment.strip().upper()] = vendor
             return mac_vendor_data
         except Exception as e:
             print(f"[!] Error reading MAC vendor CSV file: {e}")
@@ -122,9 +125,14 @@ class Discover:
         This function retrieves the vendor information for a given MAC address.
         """
         try:
-            test = macaddress
-            mac_prefix = test[:8].replace(':', '').upper()[:4]
-            vendor = self.mac_vendor_data.get(mac_prefix)
+            # Normalize the MAC to a bare hex string and probe the longest
+            # assignment prefixes first (MA-S=9, MA-M=7, MA-L=6 hex chars).
+            mac_hex = macaddress.replace(':', '').replace('-', '').upper()
+            vendor = None
+            for prefix_len in (9, 7, 6):
+                vendor = self.mac_vendor_data.get(mac_hex[:prefix_len])
+                if vendor is not None:
+                    break
             if vendor is not None:
                 return vendor + " from MAC.csv"
             else:
@@ -236,7 +244,7 @@ class Discover:
 
         except Exception as e:
             print(f"[!] An error occurred: {e}")
-            return None, None, None, None, None, None, None, None, None, None
+            return None
 
 
     def ARP_DiscoverHosts(self, maxHostgroup=5, verbose=False, mapping=False, save_to_file=False):
@@ -398,11 +406,25 @@ class Analyzer:
         Detects rogue access points by comparing discovered APs against a list of known APs.
         """
         try:
+            # Parse known_ap_list into a set of (ssid, bssid) tuples. The menu
+            # passes a raw string; accept "ssid/bssid,ssid2/bssid2". Without this
+            # the '(ssid,bssid) not in known_ap_list' test was meaningless.
+            if isinstance(known_ap_list, str):
+                parsed_aps = set()
+                for entry in known_ap_list.split(","):
+                    entry = entry.strip()
+                    if not entry:
+                        continue
+                    if "/" in entry:
+                        ssid, bssid = entry.split("/", 1)
+                        parsed_aps.add((ssid.strip(), bssid.strip().lower()))
+                known_ap_list = parsed_aps
+
             def packet_callback(packet):
                 if packet.haslayer(scapy.Dot11):
                     ssid = packet[scapy.Dot11].info.decode()
                     bssid = packet[scapy.Dot11].addr2
-                    if bssid and (ssid, bssid) not in known_ap_list:
+                    if bssid and (ssid, bssid.lower()) not in known_ap_list:
                         print(f"[!] Rogue AP detected: SSID={ssid}, BSSID={bssid}")
                         if verbose:
                             print(packet.summary())
@@ -420,9 +442,17 @@ class Analyzer:
         """
         try:
             rogue_devices = []
+            # Parse known_devices into a normalized set of MACs. The menu passes a
+            # raw comma-separated string; without parsing, 'not in' did a substring
+            # test instead of membership, making detection meaningless.
+            if isinstance(known_devices, str):
+                known_devices = [m.strip() for m in known_devices.split(",") if m.strip()]
+            known_set = {m.replace(':', '').replace('-', '').upper() for m in known_devices}
+
             self.PrivateScanner.ARP_DiscoverHosts(verbose=False, mapping=False, save_to_file=False)
             for host in self.PrivateScanner.DiscoveredData:
-                if host["MAC"] not in known_devices:
+                host_mac = host["MAC"].replace(':', '').replace('-', '').upper()
+                if host_mac not in known_set:
                     rogue_devices.append(host)
                     if verbose:
                         print(f"Rogue device detected: {host['IP']} ({host['MAC']})")
@@ -455,14 +485,32 @@ class Analyzer:
             spoofed_domains = []
             dns_servers = ["8.8.8.8", "1.1.1.1", "9.9.9.9"]  # Google DNS, Cloudflare DNS, Quad9 DNS
             results_lock = threading.Lock()
-    
+
+            # Normalize target_domains into a {domain: [legit_ips]} dict. The menu
+            # passes a raw string; accept "domain=ip1;ip2,domain2=ip3" (legit IPs
+            # optional) so calling .items() below never raises AttributeError.
+            if isinstance(target_domains, str):
+                parsed = {}
+                for entry in target_domains.split(","):
+                    entry = entry.strip()
+                    if not entry:
+                        continue
+                    if "=" in entry:
+                        domain, ips = entry.split("=", 1)
+                        parsed[domain.strip()] = [ip.strip() for ip in ips.split(";") if ip.strip()]
+                    else:
+                        parsed[entry] = []
+                target_domains = parsed
+
             def check_domain(domain, legit_ips):
                 nonlocal spoofed_domains
                 resolved_ips = []
-    
+
                 threads = []
                 for dns_server in dns_servers:
-                    thread = threading.Thread(target=lambda: resolved_ips.append(self.query_dns(domain, dns_server)))
+                    # Bind dns_server per-thread to avoid late-binding closure bug
+                    # (otherwise every thread queries the last server in the loop).
+                    thread = threading.Thread(target=lambda ds=dns_server: resolved_ips.append(self.query_dns(domain, ds)))
                     thread.start()
                     threads.append(thread)
     
