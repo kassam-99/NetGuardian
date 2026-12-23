@@ -210,9 +210,7 @@ existing clones and links continue to work.
 **Contributing:**
 Contributions, bug reports, and feature requests are welcome! Feel free to fork the repository, make your changes, and submit a pull request.
 
+---
 
-
-
-
-
-
+Built by **Kassam Dakhlalah** - Robotics & AI Developer, Dubai UAE. 
+Portfolio: **[kassam-dakhlalah.com](https://kassam-dakhlalah.com)** | [CV](https://kassam-dakhlalah.com/assets/Kassam-Dakhlalah-CV.pdf)
