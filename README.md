@@ -118,6 +118,30 @@ The Report_Generator module produces detailed reports in multiple formats. It in
 
 ---
 
+### Hardware
+
+One Linux machine on the network you test is enough. The rogue access point check also needs a Wi-Fi card in monitor mode.
+
+![NetGuardian lab setup](docs/lab_setup.png)
+
+#### Parts
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><img src="docs/components/switch.jpg" width="250" alt="8-port Ethernet switch (Netgear GS108)"><br><b>Ethernet switch</b><br>Connects the lab hosts. A mirror port lets you capture their traffic</td>
+    <td align="center" valign="top" width="33%"><img src="docs/components/usb_wifi.jpg" width="250" alt="USB Wi-Fi adapter with antenna"><br><b>USB Wi-Fi adapter</b><br>Rogue access point check, in monitor mode</td>
+    <td align="center" valign="top" width="33%"><img src="docs/components/router.jpg" width="250" alt="Wi-Fi router (TP-Link AX1500)"><br><b>Wi-Fi router</b><br>Gateway of the subnet</td>
+  </tr>
+</table>
+
+The photos show the type of part, not this exact build. Credits: [docs/CREDITS.md](docs/CREDITS.md).
+
+#### Schematic
+
+![Ethernet and USB connections of the lab](docs/schematic_network.svg)
+
+---
+
 ### Getting Started
 
 Clone the repository:
